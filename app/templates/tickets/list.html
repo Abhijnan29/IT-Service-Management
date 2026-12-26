@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>My Support Tickets</h3>
+
+        <a href="{{ url_for('tickets.create_ticket') }}"
+           class="btn btn-primary">
+            + Create Ticket
+        </a>
+    </div>
+
+    {% if tickets %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket.ticket_number }}</td>
+                    <td>{{ ticket.title }}</td>
+                    <td>{{ ticket.category }}</td>
+                    <td>{{ ticket.priority }}</td>
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ ticket.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ ticket.created_at.strftime("%d-%m-%Y %H:%M") }}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('tickets.ticket_detail',
+                                            ticket_id=ticket.id) }}"
+                           class="btn btn-sm btn-outline-primary">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            You haven't created any support tickets yet.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,194 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ITSM{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- Welcome Section -->
+    <h2>Welcome, {{ current_user.name }}!</h2>
+
+    <p class="text-muted">
+        Welcome to IT Service Management System.
+    </p>
+
+    <!-- User Information -->
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+
+            <h5>User Information</h5>
+
+            <p>
+                <strong>Name:</strong>
+                {{ current_user.name }}
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                {{ current_user.email }}
+            </p>
+
+            <p>
+                <strong>Role:</strong>
+                <span class="badge bg-primary">
+                    {{ current_user.role|upper }}
+                </span>
+            </p>
+
+        </div>
+    </div>
+
+
+    <!-- ================= ADMIN DASHBOARD ================= -->
+
+    {% if current_user.role == "admin" %}
+
+        <div class="alert alert-primary mt-4">
+            <h5>Admin Dashboard</h5>
+            Manage users and all support tickets.
+        </div>
+
+        <div class="row mt-4">
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+                            <i class="bi bi-ticket-detailed"></i>
+                            Ticket Management
+                        </h5>
+
+                        <p class="card-text text-muted">
+                            View, monitor and update all employee support tickets.
+                        </p>
+
+                        <a href="{{ url_for('tickets.manage_tickets') }}"
+                           class="btn btn-primary">
+                            Manage All Tickets
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+                            User Management
+                        </h5>
+
+                        <p class="card-text text-muted">
+                            Manage employees, agents and system users.
+                        </p>
+
+                        <button class="btn btn-secondary" disabled>
+                            Coming Soon
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    <!-- ================= AGENT DASHBOARD ================= -->
+
+    {% elif current_user.role == "agent" %}
+
+        <div class="alert alert-success mt-4">
+            <h5>Agent Dashboard</h5>
+            Manage and resolve support tickets.
+        </div>
+
+        <div class="row mt-4">
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+                            Ticket Management
+                        </h5>
+
+                        <p class="card-text text-muted">
+                            View support tickets and update their status.
+                        </p>
+
+                        <a href="{{ url_for('tickets.manage_tickets') }}"
+                           class="btn btn-success">
+                            Manage Support Tickets
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    <!-- ================= EMPLOYEE DASHBOARD ================= -->
+
+    {% else %}
+
+        <div class="alert alert-info mt-4">
+            <h5>Employee Dashboard</h5>
+            Create and track your IT support tickets.
+        </div>
+
+        <div class="row mt-4">
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+                            Create Support Ticket
+                        </h5>
+
+                        <p class="card-text text-muted">
+                            Report a new hardware, software or network issue.
+                        </p>
+
+                        <a href="{{ url_for('tickets.create_ticket') }}"
+                           class="btn btn-primary">
+                            + Create New Ticket
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+                            My Support Tickets
+                        </h5>
+
+                        <p class="card-text text-muted">
+                            Track the status of your submitted support tickets.
+                        </p>
+
+                        <a href="{{ url_for('tickets.list_tickets') }}"
+                           class="btn btn-outline-primary">
+                            View My Tickets
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

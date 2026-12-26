@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Tickets - ITSM{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Manage Support Tickets</h2>
+
+    <p class="text-muted">
+        View and manage all employee support tickets.
+    </p>
+
+    <div class="card shadow-sm mt-4">
+
+        <div class="card-body">
+
+            {% if tickets %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Ticket Number</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Created By</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for ticket in tickets %}
+
+                            <tr>
+                                <td>{{ ticket.ticket_number }}</td>
+
+                                <td>{{ ticket.title }}</td>
+
+                                <td>{{ ticket.category }}</td>
+
+                                <td>{{ ticket.priority }}</td>
+
+                                <td>
+                                    <span class="badge bg-primary">
+                                        {{ ticket.status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ ticket.requester.name }}
+                                </td>
+
+                                <td>
+                                    <a href="{{ url_for(
+                                        'tickets.ticket_detail',
+                                        ticket_id=ticket.id
+                                    ) }}"
+                                    class="btn btn-sm btn-primary">
+                                        View / Update
+                                    </a>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-warning">
+                    No support tickets found.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

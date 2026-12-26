@@ -1,0 +1,21 @@
+Library	Explanation
+Flask       `       :	Creates our web application
+Flask-SQLAlchemy    :	Connects Flask with SQL databases
+Flask-Migrate       :	Manages database schema changes
+Flask-Login	        :   Handles login sessions
+Flask-WTF           :	Handles forms and CSRF protection
+psycopg	            :   PostgreSQL database driver
+python-dotenv	    :    Reads environment variables
+Gunicorn	        :    Runs Flask in production
+email-validator	    :     Validates email addresses
+
+
+
+Blueprint	Responsibility
+auth	    Registration, login, logout
+dashboard	Dashboard
+admin	    Admin functionality (future phase)
+tickets	    Ticket management (future phase)
+
+
+
