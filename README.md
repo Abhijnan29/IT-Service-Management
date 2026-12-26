@@ -167,36 +167,7 @@ http://127.0.0.1:5000
 
 # Project Structure
 
-IT-Service-Management/
-├── app/
-│   ├── auth/
-│   ├── dashboard/
-│   ├── tickets/
-│   ├── templates/
-│   ├── __init__.py
-│   ├── extensions.py
-│   └── models.py
-├── migrations/
-├── config.py
-├── run.py
-├── requirements.txt
-├── .env.example
-└── README.md
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<img width="550" height="527" alt="image" src="https://github.com/user-attachments/assets/b9e36805-7ad1-4aff-a586-974632eccb66" />
 
 
 
