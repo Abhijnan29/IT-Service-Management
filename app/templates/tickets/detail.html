@@ -41,7 +41,16 @@
 
             <p>
                 <strong>Priority:</strong>
-                {{ ticket.priority }}
+
+                {% if ticket.priority == "Critical" %}
+                    <span class="badge bg-danger">Critical</span>
+                {% elif ticket.priority == "High" %}
+                    <span class="badge bg-warning text-dark">High</span>
+                {% elif ticket.priority == "Medium" %}
+                    <span class="badge bg-primary">Medium</span>
+                {% else %}
+                    <span class="badge bg-success">Low</span>
+                {% endif %}
             </p>
 
             <p>
@@ -50,17 +59,171 @@
             </p>
 
             <p>
+                <strong>Assigned Agent:</strong>
+
+                {% if ticket.assigned_agent %}
+                    {{ ticket.assigned_agent.name }}
+                {% else %}
+                    <span class="text-muted">Unassigned</span>
+                {% endif %}
+            </p>
+
+            <p>
                 <strong>Created At:</strong>
                 {{ ticket.created_at.strftime("%d-%m-%Y %H:%M") }}
             </p>
 
-            <a href="{{ url_for('tickets.list_tickets') }}"
-               class="btn btn-secondary">
-                Back to My Tickets
-            </a>
+            {% if current_user.role == "employee" %}
+
+                <a href="{{ url_for('tickets.list_tickets') }}"
+                   class="btn btn-secondary">
+                    Back to My Tickets
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('tickets.manage_tickets') }}"
+                   class="btn btn-secondary">
+                    Back to Manage Tickets
+                </a>
+
+            {% endif %}
 
         </div>
     </div>
+
+
+    <!-- Admin Only: Ticket Assignment -->
+    {% if current_user.role == "admin" %}
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">Assign Ticket to Agent</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST"
+                  action="{{ url_for('tickets.assign_ticket',
+                                     ticket_id=ticket.id) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+
+                    <label for="agent_id" class="form-label">
+                        Select Support Agent
+                    </label>
+
+                    <select name="agent_id"
+                            id="agent_id"
+                            class="form-select">
+
+                        <option value="">
+                            -- Unassigned --
+                        </option>
+
+                        {% for agent in agents %}
+
+                            <option value="{{ agent.id }}"
+                                {% if ticket.assigned_to_id == agent.id %}
+                                    selected
+                                {% endif %}>
+
+                                {{ agent.name }} ({{ agent.email }})
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                {% if agents %}
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Assignment
+                    </button>
+
+                {% else %}
+
+                    <p class="text-warning">
+                        No agent accounts are available.
+                        Create an agent account before assigning tickets.
+                    </p>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- Admin Only: Update Priority -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">Update Ticket Priority</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST"
+                  action="{{ url_for('tickets.update_priority',
+                                     ticket_id=ticket.id) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+
+                    <label for="priority" class="form-label">
+                        Select Priority
+                    </label>
+
+                    <select name="priority"
+                            id="priority"
+                            class="form-select"
+                            required>
+
+                        {% for priority in [
+                            "Low",
+                            "Medium",
+                            "High",
+                            "Critical"
+                        ] %}
+
+                            <option value="{{ priority }}"
+                                {% if ticket.priority == priority %}
+                                    selected
+                                {% endif %}>
+
+                                {{ priority }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Update Priority
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    {% endif %}
 
 
     <!-- Status Update and Work Notes: Admin and Agent Only -->
@@ -69,7 +232,7 @@
     <div class="card shadow-sm mb-4">
 
         <div class="card-header">
-            <h5 class="mb-0">Update Ticket</h5>
+            <h5 class="mb-0">Update Ticket Status</h5>
         </div>
 
         <div class="card-body">
@@ -89,7 +252,9 @@
                         <strong>Change Status</strong>
                     </label>
 
-                    <select name="status" class="form-select" required>
+                    <select name="status"
+                            class="form-select"
+                            required>
 
                         {% for status in [
                             "Open",
@@ -99,12 +264,14 @@
                             "Closed"
                         ] %}
 
-                        <option value="{{ status }}"
-                            {% if ticket.status == status %}
-                                selected
-                            {% endif %}>
-                            {{ status }}
-                        </option>
+                            <option value="{{ status }}"
+                                {% if ticket.status == status %}
+                                    selected
+                                {% endif %}>
+
+                                {{ status }}
+
+                            </option>
 
                         {% endfor %}
 
@@ -144,11 +311,13 @@
     {% endif %}
 
 
-    <!-- Work Note History -->
+    <!-- Internal Work Note History: Admin and Agent Only -->
+    {% if current_user.role in ["admin", "agent"] %}
+
     <div class="card shadow-sm mb-4">
 
         <div class="card-header">
-            <h5 class="mb-0">Work Notes History</h5>
+            <h5 class="mb-0">Internal Work Notes History</h5>
         </div>
 
         <div class="card-body">
@@ -191,6 +360,8 @@
 
         </div>
     </div>
+
+    {% endif %}
 
 </div>
 

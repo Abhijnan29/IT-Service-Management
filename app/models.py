@@ -1,3 +1,4 @@
+
 from datetime import datetime, timezone
 
 from flask_login import UserMixin
@@ -6,13 +7,23 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from app.extensions import db
 
 
+# ==================================================
+# USER MODEL
+# ==================================================
+
 class User(UserMixin, db.Model):
 
     __tablename__ = "users"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    name = db.Column(db.String(100), nullable=False)
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
 
     email = db.Column(
         db.String(120),
@@ -21,12 +32,16 @@ class User(UserMixin, db.Model):
         index=True
     )
 
-    password_hash = db.Column(db.String(256), nullable=False)
+    password_hash = db.Column(
+        db.String(256),
+        nullable=False
+    )
 
     role = db.Column(
         db.String(20),
         nullable=False,
-        default="employee"
+        default="employee",
+        index=True
     )
 
     created_at = db.Column(
@@ -34,10 +49,19 @@ class User(UserMixin, db.Model):
         default=lambda: datetime.now(timezone.utc)
     )
 
-    # ADD THIS RELATIONSHIP
+    # Tickets created by this user
     tickets = db.relationship(
         "Ticket",
         back_populates="requester",
+        foreign_keys="Ticket.requester_id",
+        lazy=True
+    )
+
+    # Tickets assigned to this user
+    assigned_tickets = db.relationship(
+        "Ticket",
+        back_populates="assigned_agent",
+        foreign_keys="Ticket.assigned_to_id",
         lazy=True
     )
 
@@ -49,26 +73,70 @@ class User(UserMixin, db.Model):
 
     def __repr__(self):
         return f"<User {self.email}>"
-    
+
+
+# ==================================================
+# TICKET MODEL
+# ==================================================
+
 class Ticket(db.Model):
+
     __tablename__ = "tickets"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    # Example: ITSM-1001
-    ticket_number = db.Column(db.String(20), unique=True, nullable=True)
+    ticket_number = db.Column(
+        db.String(20),
+        unique=True,
+        nullable=True
+    )
 
-    title = db.Column(db.String(150), nullable=False)
-    description = db.Column(db.Text, nullable=False)
+    title = db.Column(
+        db.String(150),
+        nullable=False
+    )
 
-    category = db.Column(db.String(50), nullable=False)
-    priority = db.Column(db.String(20), nullable=False, default="Medium")
-    status = db.Column(db.String(30), nullable=False, default="Open")
+    description = db.Column(
+        db.Text,
+        nullable=False
+    )
 
+    category = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    priority = db.Column(
+        db.String(20),
+        nullable=False,
+        default="Medium",
+        index=True
+    )
+
+    status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="Open",
+        index=True
+    )
+
+    # Employee who created the ticket
     requester_id = db.Column(
         db.Integer,
         db.ForeignKey("users.id"),
-        nullable=False
+        nullable=False,
+        index=True
+    )
+
+    # Agent assigned to the ticket
+    assigned_to_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=True,
+        index=True
     )
 
     created_at = db.Column(
@@ -77,34 +145,55 @@ class Ticket(db.Model):
         nullable=False
     )
 
+    # Relationship with ticket requester
     requester = db.relationship(
         "User",
-        back_populates="tickets"
+        back_populates="tickets",
+        foreign_keys=[requester_id]
     )
-    
-    
+
+    # Relationship with assigned agent
+    assigned_agent = db.relationship(
+        "User",
+        back_populates="assigned_tickets",
+        foreign_keys=[assigned_to_id]
+    )
+
+    # Relationship with internal work notes
     work_notes = db.relationship(
-    "TicketWorkNote",
-    back_populates="ticket",
-    cascade="all, delete-orphan",
-    order_by="TicketWorkNote.created_at.desc()"
+        "TicketWorkNote",
+        back_populates="ticket",
+        cascade="all, delete-orphan",
+        order_by="TicketWorkNote.created_at.desc()"
     )
 
     def __repr__(self):
         return f"<Ticket {self.ticket_number}>"
 
 
+# ==================================================
+# TICKET WORK NOTE MODEL
+# ==================================================
+
 class TicketWorkNote(db.Model):
+
     __tablename__ = "ticket_work_notes"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    note = db.Column(db.Text, nullable=False)
+    note = db.Column(
+        db.Text,
+        nullable=False
+    )
 
     ticket_id = db.Column(
         db.Integer,
         db.ForeignKey("tickets.id"),
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     user_id = db.Column(
@@ -119,9 +208,16 @@ class TicketWorkNote(db.Model):
         nullable=False
     )
 
+    # Relationship with ticket
     ticket = db.relationship(
         "Ticket",
         back_populates="work_notes"
     )
 
-    author = db.relationship("User")
+    # User who created the work note
+    author = db.relationship(
+        "User"
+    )
+
+    def __repr__(self):
+        return f"<TicketWorkNote {self.id}>"

@@ -7,11 +7,26 @@
 
 <div class="container mt-4">
 
-    <h2>Manage Support Tickets</h2>
+    <div class="d-flex justify-content-between align-items-center mb-3">
 
-    <p class="text-muted">
-        View and manage all employee support tickets.
-    </p>
+        <div>
+            <h2>Manage Support Tickets</h2>
+
+            <p class="text-muted">
+                {% if current_user.role == "admin" %}
+                    View, assign and manage all employee support tickets.
+                {% else %}
+                    View and manage tickets assigned to you.
+                {% endif %}
+            </p>
+        </div>
+
+        <span class="badge bg-dark fs-6">
+            Total Tickets: {{ tickets|length }}
+        </span>
+
+    </div>
+
 
     <div class="card shadow-sm mt-4">
 
@@ -21,9 +36,10 @@
 
                 <div class="table-responsive">
 
-                    <table class="table table-bordered table-hover">
+                    <table class="table table-bordered table-hover align-middle">
 
                         <thead class="table-dark">
+
                             <tr>
                                 <th>Ticket Number</th>
                                 <th>Title</th>
@@ -31,42 +47,154 @@
                                 <th>Priority</th>
                                 <th>Status</th>
                                 <th>Created By</th>
+                                <th>Assigned Agent</th>
                                 <th>Action</th>
                             </tr>
+
                         </thead>
+
 
                         <tbody>
 
                             {% for ticket in tickets %}
 
                             <tr>
-                                <td>{{ ticket.ticket_number }}</td>
 
-                                <td>{{ ticket.title }}</td>
-
-                                <td>{{ ticket.category }}</td>
-
-                                <td>{{ ticket.priority }}</td>
-
+                                <!-- Ticket Number -->
                                 <td>
-                                    <span class="badge bg-primary">
-                                        {{ ticket.status }}
-                                    </span>
+                                    <strong>
+                                        {{ ticket.ticket_number }}
+                                    </strong>
                                 </td>
 
+
+                                <!-- Title -->
+                                <td>
+                                    {{ ticket.title }}
+                                </td>
+
+
+                                <!-- Category -->
+                                <td>
+                                    {{ ticket.category }}
+                                </td>
+
+
+                                <!-- Priority -->
+                                <td>
+
+                                    {% if ticket.priority == "Critical" %}
+
+                                        <span class="badge bg-danger">
+                                            Critical
+                                        </span>
+
+                                    {% elif ticket.priority == "High" %}
+
+                                        <span class="badge bg-warning text-dark">
+                                            High
+                                        </span>
+
+                                    {% elif ticket.priority == "Medium" %}
+
+                                        <span class="badge bg-primary">
+                                            Medium
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-success">
+                                            Low
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- Status -->
+                                <td>
+
+                                    {% if ticket.status == "Open" %}
+
+                                        <span class="badge bg-secondary">
+                                            Open
+                                        </span>
+
+                                    {% elif ticket.status == "Assigned" %}
+
+                                        <span class="badge bg-info text-dark">
+                                            Assigned
+                                        </span>
+
+                                    {% elif ticket.status == "In Progress" %}
+
+                                        <span class="badge bg-primary">
+                                            In Progress
+                                        </span>
+
+                                    {% elif ticket.status == "Resolved" %}
+
+                                        <span class="badge bg-success">
+                                            Resolved
+                                        </span>
+
+                                    {% elif ticket.status == "Closed" %}
+
+                                        <span class="badge bg-dark">
+                                            Closed
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-secondary">
+                                            {{ ticket.status }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- Created By -->
                                 <td>
                                     {{ ticket.requester.name }}
                                 </td>
 
+
+                                <!-- Assigned Agent -->
                                 <td>
+
+                                    {% if ticket.assigned_agent %}
+
+                                        {{ ticket.assigned_agent.name }}
+
+                                    {% else %}
+
+                                        <span class="text-muted">
+                                            Unassigned
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- Action -->
+                                <td>
+
                                     <a href="{{ url_for(
                                         'tickets.ticket_detail',
                                         ticket_id=ticket.id
                                     ) }}"
                                     class="btn btn-sm btn-primary">
+
                                         View / Update
+
                                     </a>
+
                                 </td>
+
                             </tr>
 
                             {% endfor %}
@@ -79,8 +207,18 @@
 
             {% else %}
 
-                <div class="alert alert-warning">
-                    No support tickets found.
+                <div class="alert alert-warning mb-0">
+
+                    {% if current_user.role == "admin" %}
+
+                        No support tickets found.
+
+                    {% else %}
+
+                        No tickets have been assigned to you yet.
+
+                    {% endif %}
+
                 </div>
 
             {% endif %}
