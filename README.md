@@ -83,12 +83,5 @@ When a user logs in:
 4. The user is redirected to the dashboard.
    logout_user() terminates the authenticated session.
 
-Eg.
 
-Admin
-Email: admin@mail.com
-Password: admin
 
-Employee
-Email: abhijnan2002@gmail.com
-Password: Santa@2026
